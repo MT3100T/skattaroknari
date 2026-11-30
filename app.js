@@ -365,6 +365,21 @@ function saveInputs() {
     localStorage.setItem(storageKey, JSON.stringify({recordsByYear, monthlyEntries, ytdEntries, ratesByYear}));
   } catch {}
 }
+el('resetInputs').addEventListener('click', () => {
+  if (!window.confirm('Nullstilla øll innskrivað tøl fyri ' + activeYear + ', eisini tað, tú hevur sett av?')) return;
+  for (const field of yearInputs) {
+    if (field.type === 'number') field.value = '';
+  }
+  for (let index = 0; index < names.length; index++) {
+    const key = activeYear + '-' + index;
+    delete monthlyEntries[key];
+    delete ytdEntries[key];
+  }
+  loadYtdTotals();
+  loadYtd();
+  update();
+  saveInputs();
+});
 for (const input of [...inputs, ...ytdFields]) {
   input.addEventListener('input', () => {
     if (input === yearInput) {

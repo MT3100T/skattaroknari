@@ -23,6 +23,7 @@
 .metric-primary{background:#b5df94;border-color:#91bd75;color:#163b30}
 .metric-primary strong{font-size:clamp(1.85rem,4.5vw,2.65rem);font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
 .metric-primary span{font-weight:650}
+#resetInputs{font:inherit;color:inherit;background:#fff;border:1px solid currentColor;border-radius:.5rem;padding:.5rem .8rem;cursor:pointer}
 </style>
 <header class="site-intro"><div class="intro-layout">
 <div><span class="year">SKATTAÁRIÐ <span id="headingYear">2026</span></span>
@@ -45,6 +46,7 @@
 <label>Tíðarskeið<select id="period"><option value="year">Heilt ár</option><option value="ytd">Árið higartil</option></select></label>
 <label id="monthRow" hidden><span id="monthLabel">Mánaður</span><select id="month"></select></label>
 </div>
+<p><button type="button" id="resetInputs">Nullstilla tøl</button></p>
 <div id="ytdOptions" hidden>
 <label>Inntøka frá januar<select id="ytdSource"><option value="totals">Samlað av lønarseðlinum</option><option value="itemized">Mánað fyri mánað</option></select></label>
 </div>
