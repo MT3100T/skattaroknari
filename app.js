@@ -75,7 +75,7 @@ function loadYtd() {
 const format = new Intl.NumberFormat('da-DK', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const round = amount => Math.round(amount * 100) / 100;
 const storageKey = 'skattakalendari-2026';
-const outputs = ['monthly','annual','net','foGross','withheldDkk','noNet','deduction','taxable','foTax','socialPaid','credit','socialCredit','rest','allFees'];
+const outputs = ['monthly','annual','net','foGross','withheldDkk','noNet','deduction','taxable','foTax','socialPaid','credit','restBeforeSocialCredit','socialCredit','rest','allFees'];
 const months = names.map((name, index) => {
   const row = el('months').insertRow();
   row.insertCell().textContent = name;
@@ -251,7 +251,6 @@ function update() {
   const previousDeduction = deductionFor(previousCap);
   const taxable = Math.max(0, foGross - deduction);
   const previousTaxable = Math.max(0, foGross - previousDeduction);
-  el('foreignRateLabel').textContent = 'Munur upp til ' + format.format(foreignRate) + ' %';
   const foTax = round(taxable * foreignRate / 100);
   const withheldDkk = withheld * rate;
   const withheldPercent = taxable > 0 ? withheldDkk / taxable * 100 : 0;
@@ -259,16 +258,16 @@ function update() {
   const socialPaid = social * rate;
   const eligibleSocialCredit = Math.min(socialPaid, round(foGross * (norwayRate ?? 0) * .9 / 100));
   const credit = round(Math.min(foTax, norwegianIncomeTaxDkk));
-  const socialCredit = round(Math.min(eligibleSocialCredit, Math.max(0, foTax - credit)));
+  const restBeforeSocialCredit = round(Math.max(0, foTax - credit));
+  const socialCredit = round(Math.min(eligibleSocialCredit, restBeforeSocialCredit));
   const rest = round(Math.max(0, foTax - credit - socialCredit));
   const previousRest = round(Math.max(0, round(previousTaxable * foreignRate / 100) - round(norwegianIncomeTaxDkk)));
   const creditPercent = taxable > 0 ? norwegianIncomeTaxDkk / taxable * 100 : 0;
-  const restPercent = taxable > 0 ? rest / taxable * 100 : 0;
   const comparison = {previousDeduction, newDeduction: deduction, previousRest, newRest: rest, lawDifference: round(previousRest - rest)};
   for (const [id, amount] of Object.entries(comparison)) {
     el(id).textContent = invalid || !Number.isFinite(amount) ? '–' : format.format(amount) + ' DKK';
   }
-  for (const [id, percent] of Object.entries({withheldPercent, creditPercent, restPercent})) {
+  for (const [id, percent] of Object.entries({withheldPercent, creditPercent})) {
     el(id).textContent = invalid || !Number.isFinite(percent) ? '–' : format.format(percent) + ' %';
   }
   let allFees = 0;
@@ -285,7 +284,7 @@ function update() {
     allFees += amount;
   }
   const reserve = round(rest + allFees);
-  const totals = {monthly: reserve / monthCount, annual: reserve, net: noNet - reserve, foGross, withheldDkk, noNet, deduction, taxable, foTax, socialPaid, credit, socialCredit, rest, allFees};
+  const totals = {monthly: reserve / monthCount, annual: reserve, net: noNet - reserve, foGross, withheldDkk, noNet, deduction, taxable, foTax, socialPaid, credit, restBeforeSocialCredit, socialCredit: socialCredit > 0 ? -socialCredit : 0, rest, allFees};
   for (const key of outputs) {
     el(key).textContent = invalid || !Number.isFinite(totals[key]) ? '–' : format.format(totals[key]) + (['monthly','annual','net'].includes(key) ? '' : ' DKK');
   }
