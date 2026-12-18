@@ -183,18 +183,21 @@ function update() {
     : 'Skriva ein galdandi kurs.';
   const deductionChoice = el('deductionChoice').value;
   const capField = el('cap');
-  const customCap = deductionChoice === 'custom';
-  const statutoryCap = deductionChoice === 'transition' || deductionChoice === 'standard';
-  const newDeductionApplies = Number(year) >= 2027;
-  const previousCap = customCap ? capField.valueAsNumber
-    : deductionChoice === 'transition' ? (newDeductionApplies ? (year === '2027' ? 72000 : 48000) : deductionRates?.special)
-    : deductionChoice === 'standard' ? (newDeductionApplies ? 48000 : deductionRates?.standard) : Number(deductionChoice);
-  const cap = newDeductionApplies && statutoryCap ? 84000 : previousCap;
-  el('newDeductionHint').hidden = !newDeductionApplies;
+  const fixedDeduction = Number(year) >= 2027;
+  const customCap = !fixedDeduction && deductionChoice === 'custom';
+  const usedTransitionIn2026 = recordsByYear['2026']?.deductionChoice === 'transition';
+  const previousCap = fixedDeduction ? (year === '2027' && usedTransitionIn2026 ? 72000 : 48000)
+    : customCap ? capField.valueAsNumber
+    : deductionChoice === 'transition' ? deductionRates?.special
+    : deductionChoice === 'standard' ? deductionRates?.standard : Number(deductionChoice);
+  const cap = fixedDeduction ? 84000 : previousCap;
+  el('deductionChoiceRow').hidden = fixedDeduction;
+  el('deductionHint').hidden = fixedDeduction;
+  el('oldDeductionNote').hidden = year !== '2027';
   el('customCapRow').hidden = !customCap;
-  const capValid = deductionChoice !== '' && Number.isFinite(cap) && (!customCap || capField.validity.valid);
+  const capValid = fixedDeduction || (deductionChoice !== '' && Number.isFinite(cap) && (!customCap || capField.validity.valid));
   el('deductionLimit').textContent = capValid
-    ? 'Loft: ' + format.format(cap) + ' DKK/ár · ' + format.format(cap / 12) + ' DKK/mðr.'
+    ? '§ 25 b · Ársloft: ' + format.format(cap) + ' DKK/ár · ' + format.format(cap / 12) + ' DKK/mðr.'
     : 'Einki váttað loft tøkt fyri skattaárið.';
   const status = el('included').value;
   const override = el(ytdTotalsMode ? 'ytdSocial' : 'actualSocial');

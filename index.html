@@ -71,14 +71,13 @@
 <label>Bústaðarkommuna<select id="municipality"><option value="">Vel kommunu</option></select></label>
 <label id="villageRow" hidden>Bygd ella býur<select id="village"></select></label>
 </div>
-<label>§ 25 b uttanlandsfrádráttur<select id="deductionChoice" aria-describedby="deductionHint deductionLimit">
+<label id="deductionChoiceRow">§ 25 b uttanlandsfrádráttur<select id="deductionChoice" aria-describedby="deductionHint deductionLimit">
 <option value="transition">Skiftisskipan</option><option value="standard">Vanligt loft</option><option value="96000">96.000 DKK</option><option value="72000">72.000 DKK</option><option value="48000">48.000 DKK</option><option value="custom">Skriva egið beløp</option>
 <option value="84000">84.000 DKK</option>
 </select></label>
 <label id="customCapRow" hidden>Egið § 25 b ársloft · DKK/ár<input id="cap" type="number" min="0" step=".01" value="48000"></label>
 <p><strong id="deductionLimit" aria-live="polite"></strong></p>
 <div id="deductionHint">
-<p id="newDeductionHint" hidden><small>Frá 2027 er vanliga ársloftið 84.000 DKK. Skiftisskipanin verður bert brúkt til samanbering við gomlu reglurnar. Velur tú eitt fast ella egið ársloft, verður tað brúkt í báðum útrokningum.</small></p>
 <small><strong>Skiftisskipan:</strong> Vel hesa, um tú í 2024 hevði útlendska inntøku eftir § 25 b, sum var frítikin fyri føroyskan skatt eftir regluni um <em>exemption linking</em>.</small><br>
 <small><strong>Vanligt loft:</strong> Vel hetta, um tú hevur rætt til § 25 b-frádrátt og skiftisskipanin ikki er galdandi fyri teg.</small><br>
 <small>Vel eitt fast beløp ella skriva títt egna, um tú kennir títt ársloft. Ert tú í iva um 2024, kanst tú spyrja TAKS. <a href="https://www.taks.fo/fo/borgari/fradrattur/uttanlandsfradrattur">Les um treytirnar hjá TAKS</a>.</small>
@@ -120,6 +119,7 @@
 <tr><th scope="row">§ 25 b-frádráttur</th><td id="previousDeduction">–</td><td id="newDeduction">–</td></tr>
 <tr><th scope="row">Restskattur</th><td id="previousRest">–</td><td id="newRest">–</td></tr>
 </tbody></table></div>
+<p id="oldDeductionNote" hidden><small>Í samanberingini fyri 2027 verður gamla loftið á 48.000 DKK brúkt. Er skiftisskipanin vald fyri 2026, verður gamla loftið á 72.000 DKK brúkt.</small></p>
 <p><strong>Minking í restskatti</strong> <output id="lawDifference" aria-live="polite">–</output></p>
 <p><small>Frá inntøkuárinum 2026 kann goldin folketrygd telja við sum norskur skattur upp til 90 % av NAV-satsinum. Við einum NAV-satsi á 7,6 % er hámarkið 6,84 % av lønini. Frá 2027 er ársloftið fyri § 25 b-frádráttin 84.000 DKK. <a href="https://www.logting.fo/mal/mal/?id=11673">Løgtingsmál 31/2026</a></small></p>
 </details>
@@ -140,5 +140,5 @@
 </footer>
 </main>
 <script src="church.js" defer></script>
-<script src="app.js?v=restskattur" defer></script>
+<script src="app.js?v=25b-2027" defer></script>
 </html>
