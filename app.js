@@ -75,7 +75,7 @@ function loadYtd() {
 const format = new Intl.NumberFormat('da-DK', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const round = amount => Math.round(amount * 100) / 100;
 const storageKey = 'skattakalendari-2026';
-const outputs = ['monthly','annual','net','foGross','withheldDkk','noNet','deduction','taxable','foTax','socialPaid','credit','restBeforeSocialCredit','socialCredit','rest','allFees'];
+const outputs = ['monthly','annual','net','foGross','withheldDkk','noNet','deduction','taxable','foTax','socialPaid','credit','rest','allFees'];
 const months = names.map((name, index) => {
   const row = el('months').insertRow();
   row.insertCell().textContent = name;
@@ -183,21 +183,14 @@ function update() {
     : 'Skriva ein galdandi kurs.';
   const deductionChoice = el('deductionChoice').value;
   const capField = el('cap');
-  const fixedDeduction = Number(year) >= 2027;
-  const customCap = !fixedDeduction && deductionChoice === 'custom';
-  const usedTransitionIn2026 = recordsByYear['2026']?.deductionChoice === 'transition';
-  const previousCap = fixedDeduction ? (year === '2027' && usedTransitionIn2026 ? 72000 : 48000)
-    : customCap ? capField.valueAsNumber
+  const customCap = deductionChoice === 'custom';
+  const cap = customCap ? capField.valueAsNumber
     : deductionChoice === 'transition' ? deductionRates?.special
     : deductionChoice === 'standard' ? deductionRates?.standard : Number(deductionChoice);
-  const cap = fixedDeduction ? 84000 : previousCap;
-  el('deductionChoiceRow').hidden = fixedDeduction;
-  el('deductionHint').hidden = fixedDeduction;
-  el('oldDeductionNote').hidden = year !== '2027';
   el('customCapRow').hidden = !customCap;
-  const capValid = fixedDeduction || (deductionChoice !== '' && Number.isFinite(cap) && (!customCap || capField.validity.valid));
+  const capValid = deductionChoice !== '' && Number.isFinite(cap) && (!customCap || capField.validity.valid);
   el('deductionLimit').textContent = capValid
-    ? '§ 25 b · Ársloft: ' + format.format(cap) + ' DKK/ár · ' + format.format(cap / 12) + ' DKK/mðr.'
+    ? 'Loft: ' + format.format(cap) + ' DKK/ár · ' + format.format(cap / 12) + ' DKK/mðr.'
     : 'Einki váttað loft tøkt fyri skattaárið.';
   const status = el('included').value;
   const override = el(ytdTotalsMode ? 'ytdSocial' : 'actualSocial');
@@ -209,7 +202,6 @@ function update() {
     ? selectedRows.reduce((sum, {fields}, index) => sum + (getSavedSocial(index)
       ? Number(getSavedSocial(index)) : round(fields[0].valueAsNumber * norwayRate / 100)), 0)
     : needsRate ? round(gross * norwayRate / 100) : override.valueAsNumber;
-  const socialCreditRateMissing = social > 0 && norwayRate === null;
   const norwegianIncomeTax = withheld - (status === 'yes' ? social : 0);
   const outlay = withheld + (status === 'no' ? social : 0);
   const parish = churchRates[el('municipality').value];
@@ -232,7 +224,7 @@ function update() {
     || !Number.isFinite(gross) || !fxValid
     || !capValid || !Number.isFinite(withheld)
     || (status !== 'exempt' && (ytdItemized ? !Number.isFinite(social) || social < 0 : !override.validity.valid)) || (needsRate && norwayRate === null)
-    || socialCreditRateMissing || outlay > gross || norwegianIncomeTax < 0 || churchMissing || missingFees.length > 0;
+    || outlay > gross || norwegianIncomeTax < 0 || churchMissing || missingFees.length > 0;
   el('error').hidden = !invalid || (!ytdItemized && (grossField.value === '' || withholding.value === ''));
   el('error').textContent = missing.length ? 'Skriva løn og skattatrekk fyri: ' + missing.join(', ') + '.'
     : churchMissing ? Object.keys(churchRates).length
@@ -240,37 +232,24 @@ function update() {
       : 'Kirkjuskattasatsir frá TAKS eru ikki tøkir fyri ' + year + '.'
     : missingFees.length ? 'Ein ella fleiri valdar gjaldssatsir frá TAKS eru ikki tøkir fyri ' + year + '.'
     : needsRate && norwayRate === null ? 'Norski satsurin er ikki tøkur fyri árið. Skriva veruliga folketrygd undir Kursur, frádráttur og norsk trygd.'
-    : socialCreditRateMissing ? 'Norski NAV-satsurin er ikki tøkur. Hámarkið fyri góðskriving kann tí ikki roknast enn.'
     : !fxValid ? 'Bíða eftir miðalkursinum ella skriva tín egna kurs undir Kursur, frádráttur og norsk trygd.'
     : !capValid ? 'Kanna loftið fyri uttanlandsfrádrátt.'
     : invalid ? 'Kanna bruttoløn, norskt trekk og folketrygd.' : '';
   el('feeNote').textContent = 'Kirkjuskattur og prosentgjøld verða mett av skattskyldugari løn eftir § 25 b-frádrátt.';
   const foGross = gross * rate;
   const noNet = (gross - outlay) * rate;
-  const deductionFor = annualCap => annualMode
-    ? Math.min(foGross * (deductionRates?.percent ?? 30) / 100, annualCap)
-    : round(annualCap / 12 * monthCount);
-  const deduction = deductionFor(cap);
-  const previousDeduction = deductionFor(previousCap);
+  const deduction = annualMode ? Math.min(foGross * (deductionRates?.percent ?? 30) / 100, cap) : round(cap / 12 * monthCount);
   const taxable = Math.max(0, foGross - deduction);
-  const previousTaxable = Math.max(0, foGross - previousDeduction);
+  el('foreignRateLabel').textContent = 'Munur upp til ' + format.format(foreignRate) + ' %';
   const foTax = round(taxable * foreignRate / 100);
   const withheldDkk = withheld * rate;
   const withheldPercent = taxable > 0 ? withheldDkk / taxable * 100 : 0;
   const norwegianIncomeTaxDkk = Math.max(0, norwegianIncomeTax * rate);
-  const socialPaid = social * rate;
-  const eligibleSocialCredit = Math.min(socialPaid, round(foGross * (norwayRate ?? 0) * .9 / 100));
-  const credit = round(Math.min(foTax, norwegianIncomeTaxDkk));
-  const restBeforeSocialCredit = round(Math.max(0, foTax - credit));
-  const socialCredit = round(Math.min(eligibleSocialCredit, restBeforeSocialCredit));
-  const rest = round(Math.max(0, foTax - credit - socialCredit));
-  const previousRest = round(Math.max(0, round(previousTaxable * foreignRate / 100) - round(norwegianIncomeTaxDkk)));
   const creditPercent = taxable > 0 ? norwegianIncomeTaxDkk / taxable * 100 : 0;
-  const comparison = {previousDeduction, newDeduction: deduction, previousRest, newRest: rest, lawDifference: round(previousRest - rest)};
-  for (const [id, amount] of Object.entries(comparison)) {
-    el(id).textContent = invalid || !Number.isFinite(amount) ? '–' : format.format(amount) + ' DKK';
-  }
-  for (const [id, percent] of Object.entries({withheldPercent, creditPercent})) {
+  const restPercent = taxable > 0 ? Math.max(0, foreignRate - creditPercent) : 0;
+  const credit = round(Math.min(foTax, norwegianIncomeTaxDkk));
+  const rest = round(Math.max(0, foTax - credit));
+  for (const [id, percent] of Object.entries({withheldPercent, creditPercent, restPercent})) {
     el(id).textContent = invalid || !Number.isFinite(percent) ? '–' : format.format(percent) + ' %';
   }
   let allFees = 0;
@@ -287,7 +266,7 @@ function update() {
     allFees += amount;
   }
   const reserve = round(rest + allFees);
-  const totals = {monthly: reserve / monthCount, annual: reserve, net: noNet - reserve, foGross, withheldDkk, noNet, deduction, taxable, foTax, socialPaid, credit, restBeforeSocialCredit, socialCredit: socialCredit > 0 ? -socialCredit : 0, rest, allFees};
+  const totals = {monthly: reserve / monthCount, annual: reserve, net: noNet - reserve, foGross, withheldDkk, noNet, deduction, taxable, foTax, socialPaid: social * rate, credit, rest, allFees};
   for (const key of outputs) {
     el(key).textContent = invalid || !Number.isFinite(totals[key]) ? '–' : format.format(totals[key]) + (['monthly','annual','net'].includes(key) ? '' : ' DKK');
   }
