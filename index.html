@@ -24,10 +24,13 @@
 .metric-primary strong{font-size:clamp(1.85rem,4.5vw,2.65rem);font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
 .metric-primary span{font-weight:650}
 #resetInputs{font:inherit;font-weight:700;color:inherit;background:#fff;border:1px solid currentColor;border-radius:.5rem;padding:.5rem .8rem;cursor:pointer}
+.law-comparison summary{cursor:pointer;width:fit-content;font-weight:700;padding:.5rem .8rem;border:1px solid currentColor;border-radius:.5rem}
+.site-intro .law-notice{margin-top:.65rem;color:#d8f2c8;font-size:.95rem}
 </style>
 <header class="site-intro"><div class="intro-layout">
 <div><span class="year">SKATTAÁRIÐ <span id="headingYear">2026</span></span>
-<h1>Skattaroknari</h1><p>Løn, skattur og uppsparing hjá sjófólki, sum búgva í Føroyum og arbeiða umborð á norskum offshore-skipum.</p></div>
+<h1>Skattaroknari</h1><p>Løn og skattur eftir § 25 b hjá sjófólki, sum búgva í Føroyum og arbeiða umborð á norskum offshore-skipum.</p>
+<p class="law-notice"><strong>Útrokning eftir lógarbroytingini, sum varð samtykt 17. desember 2026.</strong></p></div>
 <figure class="intro-route">
 <img src="./noreg.png" width="128" height="128" alt="">
 <span class="route-line" aria-hidden="true"><i class="route-money">kr</i></span>
@@ -68,8 +71,9 @@
 <label>Bústaðarkommuna<select id="municipality"><option value="">Vel kommunu</option></select></label>
 <label id="villageRow" hidden>Bygd ella býur<select id="village"></select></label>
 </div>
-<label>§ 25 b uttanlandsfrádráttur<select id="deductionChoice" aria-describedby="deductionHint deductionLimit">
+<label id="deductionChoiceRow">§ 25 b uttanlandsfrádráttur<select id="deductionChoice" aria-describedby="deductionHint deductionLimit">
 <option value="transition">Skiftisskipan</option><option value="standard">Vanligt loft</option><option value="96000">96.000 DKK</option><option value="72000">72.000 DKK</option><option value="48000">48.000 DKK</option><option value="custom">Skriva egið beløp</option>
+<option value="84000">84.000 DKK</option>
 </select></label>
 <label id="customCapRow" hidden>Egið § 25 b ársloft · DKK/ár<input id="cap" type="number" min="0" step=".01" value="48000"></label>
 <p><strong id="deductionLimit" aria-live="polite"></strong></p>
@@ -98,12 +102,28 @@
 <div><dt>Føroyskur skattur áðrenn kreditt</dt><dd id="foTax">–</dd></div>
 <div><dt>Norsk folketrygd</dt><dd id="socialPaid">–</dd></div>
 <div><dt>Skattatrekk í % av skattskyldugari løn</dt><dd id="withheldPercent">–</dd></div>
-<div><dt>Prosent eftir folketrygd</dt><dd id="creditPercent">–</dd></div>
-<div><dt id="foreignRateLabel">Munur upp til føroyskan skattasats</dt><dd id="restPercent">–</dd></div>
+<div><dt>Norskur inntøkuskattur í % av skattskyldugari løn</dt><dd id="creditPercent">–</dd></div>
 <div><dt>Mettur frádráttur fyri norskan skatt</dt><dd id="credit">–</dd></div>
-<div class="total"><dt>Restskattur</dt><dd id="rest">–</dd></div>
+<div><dt>Restskattur áðrenn góðskriving fyri folketrygd</dt><dd id="restBeforeSocialCredit">–</dd></div>
+<div><dt>Góðskriving fyri norska folketrygd</dt><dd id="socialCredit">–</dd></div>
+<div class="total"><dt>Restskattur eftir góðskriving</dt><dd id="rest">–</dd></div>
 <div><dt>Almenn gjøld</dt><dd id="allFees">–</dd></div>
 </dl></div></section></div>
+<section class="panel"><div class="inner">
+<details class="law-comparison">
+<summary>Samanber skattin fyri og eftir lógarbroytingina</summary>
+<p><small>Somu innskrivaðu tøl verða brúkt í báðum útrokningum. Restskatturin er áðrenn almenn gjøld.</small></p>
+<div class="scroll"><table>
+<thead><tr><th scope="col">Í DKK</th><th scope="col">Fyri lógarbroytingina</th><th scope="col">Eftir lógarbroytingina 17. des. 2026</th></tr></thead>
+<tbody>
+<tr><th scope="row">§ 25 b-frádráttur</th><td id="previousDeduction">–</td><td id="newDeduction">–</td></tr>
+<tr><th scope="row">Restskattur</th><td id="previousRest">–</td><td id="newRest">–</td></tr>
+</tbody></table></div>
+<p id="oldDeductionNote" hidden><small>Í samanberingini fyri 2027 verður gamla loftið á 48.000 DKK brúkt. Er skiftisskipanin vald fyri 2026, verður gamla loftið á 72.000 DKK brúkt.</small></p>
+<p><strong>Minking í restskatti</strong> <output id="lawDifference" aria-live="polite">–</output></p>
+<p><small>Frá inntøkuárinum 2026 kann goldin folketrygd telja við sum norskur skattur upp til 90 % av NAV-satsinum. Við einum NAV-satsi á 7,6 % er hámarkið 6,84 % av lønini. Frá 2027 er ársloftið fyri § 25 b-frádráttin 84.000 DKK. <a href="https://www.logting.fo/mal/mal/?id=11673">Løgtingsmál 31/2026</a></small></p>
+</details>
+</div></section>
 <section class="panel"><h2>Almenn gjøld og kirkjuskattur</h2><div class="inner">
 <p><small>Vel Ja fyri gjøld, tú rindar. Upphæddirnar eru metingar fyri hetta inntøkuslagið.</small></p>
 <div class="fee-grid" id="feeFields"></div>
@@ -113,12 +133,12 @@
 <small>Skriva tað, tú hevur sett av. Eftir at seta av verður roknað til og við hvønn mánað.</small>
 <div class="scroll" tabindex="0" aria-label="Mánaðarlig uppsparing"><table><thead><tr><th>Mánaður</th><th>Ætlað at seta av</th><th>Sett av</th><th>Eftir at seta av</th></tr></thead><tbody id="months"></tbody></table></div></div></section>
 <footer><p><strong>Vegleiðing frá einum sjómanni til annan.</strong> Útrokningin er ein meting. TAKS ger endaligu skattauppgerðina og ásetur gjaldfreistirnar. Eigarin tekur ikki ábyrgd av útrokningini ella av avgerðum, sum tú tekur við støði í henni.</p>
-<p>§ 25 b-frádrátturin verður drigin frá bruttolønini. Er folketrygd íroknað norska skattatrekkinum, verður hon drigin frá í krónum. Restin av norska skattatrekkinum verður mótroknað í føroyska skattinum.</p>
+<p>§ 25 b-frádrátturin verður drigin frá bruttolønini. Er folketrygd íroknað norska skattatrekkinum, verður hon drigin frá í krónum. Norskur inntøkuskattur og tann parturin av goldnu folketrygdini, sum kann góðskrivast, verða mótroknað í føroyska skattinum.</p>
 <p>Skipaslag, flagg og arbeiðsøki kunnu broyta skattareglurnar.</p>
 <p><a href="https://www.taks.fo/fo/borgari/bolkar/utisiglarar">TAKS · Útisiglarar</a> · <a href="https://www.taks.fo/fo/borgari/fradrattur/uttanlandsfradrattur">TAKS · Uttanlandsfrádráttur</a> · <a href="https://www.taks.fo/fo/borgari/skattur/kringvarpsgjald">TAKS · Kringvarpsgjald</a> · <a href="https://www.taks.fo/fo/borgari/gjoeld-og-agodar/talva-yvir-kommunuskatt-kirkjuskatt-og-barnafradratt">TAKS · Kirkjuskattur</a> · <a href="https://www.taks.fo/en/individuals/tax/taxation-in-the-faroe-islands">TAKS · Almenn gjøld</a> · <a href="https://www.taks.fo/fo/borgari/skattur/broytingar-i-uttanlandsskatti">TAKS · Folketrygd</a> · <a href="https://www.skatteetaten.no/satser/trygdeavgift/">Skatteetaten · Trygdeavgift</a></p><p><a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html">ECB · Miðalkursur</a></p>
 <p class="copyright"><strong>© MT3100T</strong></p>
 </footer>
 </main>
 <script src="church.js" defer></script>
-<script src="app.js" defer></script>
+<script src="app.js?v=25b-2027" defer></script>
 </html>
